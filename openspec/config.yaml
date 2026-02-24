@@ -1,0 +1,38 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+context: |
+  Project: AI agent application — a simple app that lets users interact with an AI assistant via multiple input modalities.
+
+  Tech stack:
+  - Next.js (React framework)
+  - A dedicated library for building AI agents (e.g. Vercel AI SDK, LangChain.js, or similar)
+  - Google Gemini API (Gemini model) for orchestration and multimodal understanding
+  - Tailwind CSS for all UI and user interaction
+  - Real-time communication: WebSocket or equivalent (e.g. Server-Sent Events, streaming) for live speech/conversation
+
+  Input modalities (user chooses per session or per message):
+  - Text input
+  - Images (upload or paste)
+  - Real-time speech — live conversation over WebSocket or similar real-time tech
+
+  AI agent behavior:
+  - Multimodal: understands and responds to text, images, and speech
+  - Tool use: Google Calendar integration — create events, list, update, delete, and other Calendar operations
+  - Optional: MCP (Model Context Protocol) server for extensible tools
+  - Acts as a helpful assistant: answers questions, follows up, and uses tools when needed
+
+  Conventions:
+  - Prefer TypeScript
+  - Use conventional commits
+  - Keep agent orchestration and tool calls clearly separated from UI
+
+# Per-artifact rules (optional)
+rules:
+  proposal:
+    - Clearly state which input modalities (text, images, real-time speech) are in scope
+    - Call out Google Calendar and any MCP tooling as first-class features
+  tasks:
+    - Split by layer: UI (Tailwind/Next.js), agent/orchestration (Gemini + agent library), tools (Calendar, MCP)
+    - Keep real-time speech path and text/image path as distinct but shareable where possible
