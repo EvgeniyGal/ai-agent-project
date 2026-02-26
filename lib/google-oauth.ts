@@ -33,6 +33,11 @@ export async function getStoredTokens(): Promise<{ access_token?: string; refres
   const cookieStore = await cookies();
   const raw = cookieStore.get(COOKIE_NAME)?.value;
   if (!raw) return null;
+  return parseStoredTokensRaw(raw);
+}
+
+/** Parse calendar_tokens from a raw cookie value (e.g. for WebSocket server where next/headers is not available). */
+export function parseStoredTokensRaw(raw: string): { access_token?: string; refresh_token?: string } | null {
   try {
     return JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as {
       access_token?: string;
@@ -41,6 +46,14 @@ export async function getStoredTokens(): Promise<{ access_token?: string; refres
   } catch {
     return null;
   }
+}
+
+/** Get stored tokens from a Cookie header string (e.g. req.headers.cookie). Use in non-Next.js contexts (e.g. WebSocket server). */
+export function getStoredTokensFromCookieHeader(cookieHeader: string | undefined): { access_token?: string; refresh_token?: string } | null {
+  if (!cookieHeader) return null;
+  const match = cookieHeader.match(new RegExp(`${COOKIE_NAME}=([^;]+)`));
+  if (!match) return null;
+  return parseStoredTokensRaw(decodeURIComponent(match[1]));
 }
 
 export function encodeTokensForCookie(tokens: { access_token?: string; refresh_token?: string }): string {
@@ -57,9 +70,13 @@ export const CALENDAR_COOKIE_OPTIONS = {
 
 export async function getCalendarClient() {
   const tokens = await getStoredTokens();
+  return getCalendarClientFromTokens(tokens ?? undefined);
+}
+
+/** Create a Calendar API client from explicit tokens (e.g. for voice server where cookies are not available). */
+export function getCalendarClientFromTokens(tokens: { access_token?: string; refresh_token?: string } | null | undefined) {
   if (!tokens?.refresh_token && !tokens?.access_token) return null;
   const oauth2 = getOAuth2Client();
   oauth2.setCredentials(tokens);
-  const calendar = google.calendar({ version: "v3", auth: oauth2 });
-  return calendar;
+  return google.calendar({ version: "v3", auth: oauth2 });
 }

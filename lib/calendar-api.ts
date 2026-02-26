@@ -1,15 +1,18 @@
 import type { calendar_v3 } from "googleapis";
-import { getCalendarClient } from "./google-oauth";
+import { getCalendarClient, getCalendarClientFromTokens } from "./google-oauth";
 
 const PRIMARY = "primary";
 
-export async function createCalendarEvent(params: {
-  title: string;
-  start: string;
-  end: string;
-  description?: string;
-}) {
-  const calendar = await getCalendarClient();
+type CalendarClient = Awaited<ReturnType<typeof getCalendarClient>>;
+
+export async function createCalendarEvent(
+  params: { title: string; start: string; end: string; description?: string },
+  calendarOrTokens?: CalendarClient | { access_token?: string; refresh_token?: string } | null
+) {
+  const calendar =
+    calendarOrTokens && "events" in calendarOrTokens
+      ? calendarOrTokens
+      : getCalendarClientFromTokens(calendarOrTokens as { access_token?: string; refresh_token?: string } | undefined) ?? (await getCalendarClient());
   if (!calendar) return { error: "Calendar not connected. Please connect Google Calendar in settings." };
   const res = await calendar.events.insert({
     calendarId: PRIMARY,
@@ -24,8 +27,14 @@ export async function createCalendarEvent(params: {
   return { id: event.id, summary: event.summary, start: event.start?.dateTime, end: event.end?.dateTime };
 }
 
-export async function listCalendarEvents(params: { timeMin?: string; timeMax?: string; maxResults?: number }) {
-  const calendar = await getCalendarClient();
+export async function listCalendarEvents(
+  params: { timeMin?: string; timeMax?: string; maxResults?: number },
+  calendarOrTokens?: CalendarClient | { access_token?: string; refresh_token?: string } | null
+) {
+  const calendar =
+    calendarOrTokens && "events" in calendarOrTokens
+      ? calendarOrTokens
+      : getCalendarClientFromTokens(calendarOrTokens as { access_token?: string; refresh_token?: string } | undefined) ?? (await getCalendarClient());
   if (!calendar) return { error: "Calendar not connected. Please connect Google Calendar in settings." };
   const res = await calendar.events.list({
     calendarId: PRIMARY,
@@ -46,8 +55,15 @@ export async function listCalendarEvents(params: { timeMin?: string; timeMax?: s
   };
 }
 
-export async function updateCalendarEvent(eventId: string, params: { title?: string; start?: string; end?: string }) {
-  const calendar = await getCalendarClient();
+export async function updateCalendarEvent(
+  eventId: string,
+  params: { title?: string; start?: string; end?: string },
+  calendarOrTokens?: CalendarClient | { access_token?: string; refresh_token?: string } | null
+) {
+  const calendar =
+    calendarOrTokens && "events" in calendarOrTokens
+      ? calendarOrTokens
+      : getCalendarClientFromTokens(calendarOrTokens as { access_token?: string; refresh_token?: string } | undefined) ?? (await getCalendarClient());
   if (!calendar) return { error: "Calendar not connected. Please connect Google Calendar in settings." };
   const res = await calendar.events.patch({
     calendarId: PRIMARY,
@@ -62,8 +78,14 @@ export async function updateCalendarEvent(eventId: string, params: { title?: str
   return { id: event.id, summary: event.summary, start: event.start?.dateTime, end: event.end?.dateTime };
 }
 
-export async function deleteCalendarEvent(eventId: string) {
-  const calendar = await getCalendarClient();
+export async function deleteCalendarEvent(
+  eventId: string,
+  calendarOrTokens?: CalendarClient | { access_token?: string; refresh_token?: string } | null
+) {
+  const calendar =
+    calendarOrTokens && "events" in calendarOrTokens
+      ? calendarOrTokens
+      : getCalendarClientFromTokens(calendarOrTokens as { access_token?: string; refresh_token?: string } | undefined) ?? (await getCalendarClient());
   if (!calendar) return { error: "Calendar not connected. Please connect Google Calendar in settings." };
   await calendar.events.delete({ calendarId: PRIMARY, eventId });
   return { deleted: true, eventId };

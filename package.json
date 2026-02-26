@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:webpack": "next dev",
+    "voice:server": "tsx server/voice-live-server.ts",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
@@ -12,23 +13,28 @@
   "dependencies": {
     "@ai-sdk/google": "^3.0.30",
     "@ai-sdk/react": "^3.0.99",
+    "@google/genai": "^1.42.0",
     "@modelcontextprotocol/sdk": "^1.27.0",
     "ai": "^6.0.97",
+    "dotenv": "^17.3.1",
     "googleapis": "^171.4.0",
     "next": "15.0.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "ws": "^8.19.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "@types/ws": "^8.18.1",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.0.0",
     "eslint-config-next": "15.0.3",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
+    "tsx": "^4.21.0",
     "typescript": "^5.0.0"
   }
 }

@@ -5,11 +5,15 @@ import { DefaultChatTransport } from "ai";
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { VoicePanel } from "@/components/VoicePanel";
+import { VoicePanelLive } from "@/components/VoicePanelLive";
 
 type Modality = "text" | "image" | "voice";
 
+type VoiceMode = "one-shot" | "live";
+
 export default function ChatPage() {
   const [modality, setModality] = useState<Modality>("text");
+  const [voiceMode, setVoiceMode] = useState<VoiceMode>("one-shot");
   const [input, setInput] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { messages, sendMessage, status, error, clearError } = useChat({
@@ -168,7 +172,33 @@ export default function ChatPage() {
           </div>
         )}
         {modality === "voice" && (
-          <VoicePanel />
+          <div className="space-y-4">
+            <div className="flex gap-2 border-b border-gray-200 pb-2">
+              <button
+                type="button"
+                onClick={() => setVoiceMode("one-shot")}
+                className={`px-3 py-1.5 rounded text-sm font-medium ${
+                  voiceMode === "one-shot"
+                    ? "bg-gray-800 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                One-shot
+              </button>
+              <button
+                type="button"
+                onClick={() => setVoiceMode("live")}
+                className={`px-3 py-1.5 rounded text-sm font-medium ${
+                  voiceMode === "live"
+                    ? "bg-gray-800 text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                Live (Gemini Live API)
+              </button>
+            </div>
+            {voiceMode === "one-shot" ? <VoicePanel /> : <VoicePanelLive />}
+          </div>
         )}
       </div>
     </div>
